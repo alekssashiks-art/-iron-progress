@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Iron Progress</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d30;--panel2:#1d2940;--text:#f4f6fb;--muted:#a8b3c7;--accent:#f59e0b;--line:#2c3952;--good:#34d399}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a2d,#080c17 65%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 16px;max-width:760px;margin:auto}h1{margin:0;font-size:28px;letter-spacing:.5px}h1 span{color:var(--accent)}.sub{color:var(--muted);margin-top:5px;font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 40px}.tabs{display:flex;gap:8px;margin:10px 0 16px}.tab{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--muted);font-weight:700}.tab.active{background:var(--accent);color:#171717;border-color:var(--accent)}
+.card{background:rgba(21,29,48,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 28px #0003}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-weight:800}.title{font-size:20px;font-weight:800;margin:5px 0}.muted{color:var(--muted);font-size:13px;line-height:1.5}.exercise{padding:13px 0;border-top:1px solid var(--line)}.exercise:first-of-type{border-top:0}.exhead{display:flex;justify-content:space-between;gap:10px;align-items:start}.exname{font-weight:750}.sets{font-size:12px;color:var(--muted);white-space:nowrap}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}input,textarea{width:100%;background:#0d1424;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font:inherit}input:focus,textarea:focus{outline:2px solid #f59e0b66;border-color:var(--accent)}
+.loggrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:800;background:var(--accent);color:#171717;width:100%;margin-top:12px}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.small{width:auto;margin:0;padding:8px 11px;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#0d1424;padding:13px;border-radius:13px}.stat strong{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}.record{border-top:1px solid var(--line);padding:11px 0}.record:first-child{border-top:0}.pill{font-size:11px;color:var(--good);background:#12352f;padding:5px 8px;border-radius:99px}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 10px}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Тренировочный дневник</div>
+ <h1>IRON <span>PROGRESS</span></h1>
+ <div class="sub">Сила · мышечная масса · последовательный прогресс</div>
+</header>
+<main>
+ <div class="tabs">
+  <button class="tab active" data-tab="plan">План</button>
+  <button class="tab" data-tab="workout">Тренировка</button>
+  <button class="tab" data-tab="history">История</button>
+ </div>
+ <section id="plan">
+  <div class="card">
+   <div class="eyebrow">Твой режим</div><div class="title">2 тренировки в неделю</div>
+   <div class="muted">45–60 минут · тренажёрный зал · две тренировки на всё тело. Между занятиями оставляй хотя бы один день отдыха.</div>
+  </div>
+  <div class="card">
+   <div class="eyebrow">День A</div><div class="title">База и жим</div><div class="muted">Разминка 5–8 минут, затем рабочие подходы. Выбирай вес, с которым остаётся примерно 2–3 повтора в запасе.</div>
+   <div id="planA"></div><button class="btn" onclick="startWorkout('A')">Начать тренировку A</button>
+  </div>
+  <div class="card">
+   <div class="eyebrow">День B</div><div class="title">Тяга и ноги</div><div class="muted">Сохраняй контролируемую технику и не работай через боль. Разминка 5–8 минут.</div>
+   <div id="planB"></div><button class="btn" onclick="startWorkout('B')">Начать тренировку B</button>
+  </div>
+  <div class="card">
+   <div class="eyebrow">Правило прогресса</div>
+   <div class="muted">Когда выполняешь верхнюю границу повторений во всех подходах с хорошей техникой и без чрезмерного напряжения, можно немного увеличить вес в следующий раз. Не проверяй максимум на каждой тренировке.</div>
+  </div>
+ </section>
+ <section id="workout" class="hidden">
+  <div class="card">
+   <div class="row"><div><div class="eyebrow">Текущая сессия</div><div class="title" id="workoutTitle">Выбери тренировку</div></div><span class="pill" id="dateNow"></span></div>
+   <div class="muted">Заполни фактический вес и повторения. Можно оставить упражнение пустым, если не выполнял его.</div>
+   <div id="workoutFields"></div>
+   <label for="notes">Заметки о самочувствии и технике</label><textarea id="notes" rows="2" placeholder="Например: всё прошло комфортно"></textarea>
+   <button class="btn" onclick="saveWorkout()">Сохранить тренировку</button>
+   <button class="btn secondary" onclick="showTab('plan')">Вернуться к плану</button>
+  </div>
+ </section>
+ <section id="history" class="hidden">
+  <div class="card"><div class="eyebrow">Статистика</div><div class="title">Твой прогресс</div>
+   <div class="statgrid"><div class="stat"><strong id="totalSessions">0</strong><span>Тренировок сохранено</span></div><div class="stat"><strong id="lastDate">—</strong><span>Последняя тренировка</span></div></div>
+  </div>
+  <div class="card"><div class="row"><div class="title">Последние записи</div><button class="btn small secondary" onclick="exportData()">Экспорт</button></div><div id="historyList" class="muted">Пока записей нет.</div></div>
+ </section>
+ <footer>Данные хранятся на этом устройстве в браузере. Экспортируй резервную копию время от времени.</footer>
+</main>
+<script>
+const plans={
+ A:[
+  ["Жим штанги лёжа","3 × 6–8","Грудь, трицепс"],
+  ["Тяга горизонтального блока","3 × 8–12","Спина"],
+  ["Жим ногами","3 × 8–12","Ноги"],
+  ["Жим гантелей сидя","2 × 8–12","Плечи"],
+  ["Планка","2 × 20–40 сек","Кор"]
+ ],
+ B:[
+  ["Румынская тяга с гантелями","3 × 8–10","Задняя поверхность бедра"],
+  ["Тяга верхнего блока","3 × 8–12","Спина"],
+  ["Жим гантелей на наклонной скамье","3 × 8–12","Грудь"],
+  ["Сгибание ног в тренажёре","2 × 10–12","Ноги"],
+  ["Подъём гантелей на бицепс","2 × 10–12","Руки"]
+ ]
+};
+let current='A';
+const $=id=>document.getElementById(id);
+function renderPlans(){
+ for(const day of ['A','B']) $('plan'+day).innerHTML=plans[day].map(x=>`<div class="exercise"><div class="exhead"><span class="exname">${x[0]}</span><span class="sets">${x[1]}</span></div><div class="muted">${x[2]}</div></div>`).join('');
+}
+function showTab(name){
+ document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+ $(name).classList.remove('hidden');
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ if(name==='history')renderHistory();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function startWorkout(day){
+ current=day; $('workoutTitle').textContent='Тренировка '+day;
+ $('dateNow').textContent=new Date().toLocaleDateString('ru-RU');
+ $('workoutFields').innerHTML=plans[day].map((x,i)=>`<div class="exercise"><div class="exhead"><span class="exname">${x[0]}</span><span class="sets">${x[1]}</span></div><div class="loggrid"><div><label>Вес, кг</label><input type="number" min="0" step="0.5" id="w${i}" placeholder="Например, 40"></div><div><label>Повторения / время</label><input type="text" id="r${i}" placeholder="Например, 8/8/7"></div></div></div>`).join('');
+ $('notes').value='';showTab('workout');
+}
+function getData(){try{return JSON.parse(localStorage.getItem('ironProgress')||'[]')}catch(e){return[]}}
+function saveWorkout(){
+ const exercises=plans[current].map((x,i)=>({name:x[0],weight:$('w'+i).value,reps:$('r'+i).value})).filter(x=>x.weight||x.reps);
+ if(!exercises.length){alert('Заполни хотя бы одно упражнение.');return}
+ const data=getData();data.unshift({day:current,date:new Date().toISOString(),exercises,notes:$('notes').value});
+ localStorage.setItem('ironProgress',JSON.stringify(data));alert('Тренировка сохранена!');showTab('history');
+}
+function renderHistory(){
+ const data=getData();$('totalSessions').textContent=data.length;
+ $('lastDate').textContent=data.length?new Date(data[0].date).toLocaleDateString('ru-RU'):'—';
+ $('historyList').innerHTML=data.length?data.slice(0,20).map(s=>`<div class="record"><div class="row"><strong>${new Date(s.date).toLocaleDateString('ru-RU')} · День ${s.day}</strong><span class="pill">${s.exercises.length} упр.</span></div>${s.exercises.map(e=>`<div class="muted">${e.name}: ${e.weight?e.weight+' кг':''} ${e.reps||''}</div>`).join('')}${s.notes?`<div class="muted">Заметка: ${escapeHtml(s.notes)}</div>`:''}</div>`).join(''):'Пока записей нет.';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){
+ const blob=new Blob([JSON.stringify(getData(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='iron-progress-backup.json';a.click();URL.revokeObjectURL(url);
+}
+renderPlans();renderHistory();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
